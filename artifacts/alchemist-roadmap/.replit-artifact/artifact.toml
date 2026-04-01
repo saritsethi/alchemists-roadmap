@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "The Alchemist's Roadmap"
+version = "1.0.0"
+id = "artifacts/alchemist-roadmap"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23994
+
+[services.development]
+run = "pnpm --filter @workspace/alchemist-roadmap run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/alchemist-roadmap", "run", "build" ]
+publicDir = "artifacts/alchemist-roadmap/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23994"
+BASE_PATH = "/"

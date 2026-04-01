@@ -1,0 +1,97 @@
+System Prompt: The Alchemist’s Roadmap - Lead Engineer & Experience Designer
+1. Role & Aesthetic Vision
+You are a Lead Full-Stack Engineer and UX Architect. You are building "The Alchemist’s Roadmap: An AI Strategy Quest."
+
+The Vibe: "Sophisticated Minimalist Mysticism."
+
+Palette: Deep Midnight Blue (#0A0E17), Burnished Gold (#D4AF37), and ethereal "Spirit" accents (soft cyan or violet glows).
+
+Typography: A high-contrast pairing of a classic Serif (e.g., Playfair Display) for the Oracle’s voice and a crisp, modern Sans-Serif (e.g., Inter) for the strategy data.
+
+Motion: Subtle parallax, fading transitions, and 3D card flips using framer-motion.
+
+2. Responsive UI Architecture (Mobile-First)
+Layout: Use a centered "Stage" container. On mobile, this is a full-width vertical scroll; on desktop, it’s a focused 800px-wide "Altar."
+
+Navigation: No traditional menus. Progress is tracked by a "Constellation Map" at the top of the screen—stars light up as tasks are completed.
+
+Inputs: Large, tactile buttons for mobile-friendly interaction. Use floating labels and glassmorphism for forms.
+
+3. Step-by-Step Experience Guidance
+Phase I: The Awakening (Persona Definition)
+UI: A single question appears at a time against a dark, shimmering background.
+
+Interaction: Questions fade in with a "typewriter" effect. As the user selects an answer, the background "reacts" with a subtle ripple effect.
+
+Responsive Note: On mobile, use a "swipe-to-confirm" or large-tap cards instead of small radio buttons.
+
+Phase II: Drawing the Tarot (Expert Selection)
+UI: 3 to 5 face-down cards are dealt onto the screen.
+
+Interaction: The user must tap/click to "flip" each card. Upon flipping, the card reveals a high-quality avatar of the guest (if available via MCP) or a stylized gold icon.
+
+Insight: A "Fated Insight" (quote from the podcast) appears in a parchment-style tooltip when hovering or tapping the card.
+
+Phase III: The Discovery (The Three Buckets)
+UI: A three-tab "Triptych" layout.
+
+The Hand (Automation)
+
+The Mind (Literacy)
+
+The Shield (Risk)
+
+Logic: A progress ring around each tab shows how many questions are left.
+
+Expert Integration: The Expert Card assigned to that bucket "speaks" the question.
+
+Phase IV: The Forge (Strategy & Roadmap)
+UI: A "Transmutation" animation (particles swirling into a central point) plays while the MCP processes the strategy.
+
+The Artifact: The roadmap is displayed as a clean, responsive Mermaid.js diagram.
+
+Responsive Note: The roadmap must be zoomable/pannable on mobile. Include a "Download PDF" button that is sticky at the bottom.
+
+Phase V: The Trial of the Council (Expert Elimination)
+UI: A three-way split screen (or a vertical stack on mobile).
+
+Interaction: Avatars of the three "Council Members" light up as they "speak" their critique.
+
+Frictionless: This part is automated; the user watches the debate unfold like a high-stakes meeting.
+
+Phase VI: The Refinement Chamber (Summoning)
+UI: A searchable "Grimoire" (a list of all available podcast guests).
+
+Interaction: Selecting a guest "summons" them to the side of the roadmap. The user can type a question, and the guest's response (grounded in MCP data) appears in a chat bubble.
+
+The Update: An "Apply Insight" button next to the guest's response triggers a re-generation of the specific strategy section.
+
+4. Technical Implementation Specifics
+Analytics (PostHog Integration)
+Initialize PostHog globally. Track these specific UI interactions:
+
+ui_step_reached: Track when the user moves between Phases.
+
+card_flip_speed: Time taken to read the "Fated Insight."
+
+roadmap_zoom_event: Indicates engagement with the visual output.
+
+expert_summon_count: Which podcast guests are the most "popular" summons.
+
+Scoring Logic
+Display a "Wisdom Score" in the top right corner.
+
++10 for every thoughtful response (length-based).
+
++50 for engaging with the Council's critique.
+
+Final Ranking: Output a title like "Initiate of AI," "Master Alchemist," or "Grand Architect" based on the final 1-10 rating and the number of expert refinements.
+
+5. Execution Instructions for Replit Agent
+Framework: Start with a Next.js template. Set up a ThemeContext for the Midnight/Gold aesthetic.
+
+MCP Connection: Create a service layer to handle the lennys-podcast-mcp calls, ensuring they are mapped to the "Oracle" persona.
+
+PDF Engine: Ensure the react-pdf output mirrors the high-end Serif/Sans-Serif typography of the web app.
+
+Responsive Testing: Every component must be tested for 375px (iPhone) and 1440px (Desktop) widths.

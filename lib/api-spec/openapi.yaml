@@ -1,0 +1,443 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: guests
+    description: Podcast guest operations
+  - name: strategy
+    description: AI strategy generation operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /guests:
+    get:
+      operationId: listGuests
+      tags: [guests]
+      summary: List podcast guests
+      description: Returns all available podcast guests for the Tarot card selection
+      responses:
+        "200":
+          description: List of guests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestListResponse"
+
+  /guests/{guestId}/ask:
+    post:
+      operationId: askGuest
+      tags: [guests]
+      summary: Ask a guest a question
+      description: Get an AI-grounded response from a podcast guest in their voice
+      parameters:
+        - name: guestId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AskGuestRequest"
+      responses:
+        "200":
+          description: Guest response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AskGuestResponse"
+        "404":
+          description: Guest not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /strategy/generate:
+    post:
+      operationId: generateStrategy
+      tags: [strategy]
+      summary: Generate AI strategy roadmap
+      description: Generate a personalized AI transformation roadmap based on persona and bucket answers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateStrategyRequest"
+      responses:
+        "200":
+          description: Generated roadmap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoadmapResponse"
+
+  /strategy/critique:
+    post:
+      operationId: critiqueStrategy
+      tags: [strategy]
+      summary: Generate council critique of a roadmap
+      description: Three expert council members critique the generated roadmap from different angles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CritiqueStrategyRequest"
+      responses:
+        "200":
+          description: Council critiques
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CritiqueResponse"
+
+  /strategy/refine:
+    post:
+      operationId: refineStrategy
+      tags: [strategy]
+      summary: Refine a roadmap section using expert insight
+      description: Apply an expert guest's insight to refine a specific section of the roadmap
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefineStrategyRequest"
+      responses:
+        "200":
+          description: Refined roadmap section
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefineStrategyResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Persona:
+      type: object
+      description: The user's discovered persona from Phase I
+      properties:
+        role:
+          type: string
+          description: "e.g. CEO/Founder, Operations Lead, IT & Engineering, Marketing & Growth, Individual Contributor"
+        orgSize:
+          type: string
+          description: "e.g. 1-10, 11-50, 51-200, 200+"
+        industry:
+          type: string
+          description: "e.g. Healthcare, Finance, Retail, Manufacturing"
+        aiMaturity:
+          type: string
+          description: "e.g. Never started, Experimenting, Have some tools, Actively scaling"
+        primaryGoal:
+          type: string
+          description: "e.g. Cut costs, Save time, Competitive advantage"
+        biggestBarrier:
+          type: string
+          description: "e.g. Budget, Talent, Buy-in, Security, Don't know where to start"
+        timeHorizon:
+          type: string
+          description: "e.g. This quarter, 6 months, 1 year, 3+ years"
+        industryConcern:
+          type: string
+          description: Industry-specific concern surfaced in Phase I
+      required:
+        - role
+        - industry
+        - aiMaturity
+        - primaryGoal
+        - biggestBarrier
+        - timeHorizon
+
+    BucketAnswers:
+      type: object
+      description: Answers from Phase III discovery questions across the three buckets
+      properties:
+        automation:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionAnswer"
+        literacy:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionAnswer"
+        risk:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionAnswer"
+      required:
+        - automation
+        - literacy
+        - risk
+
+    QuestionAnswer:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+      required:
+        - question
+        - answer
+
+    Guest:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        title:
+          type: string
+        company:
+          type: string
+        bio:
+          type: string
+        fatefulInsight:
+          type: string
+          description: A memorable quote or insight from their episode
+        specialty:
+          type: string
+          description: "e.g. Growth, Product-Led Growth, AI Strategy, Operations"
+        imageUrl:
+          type: string
+          nullable: true
+        relevanceScore:
+          type: number
+          description: How relevant this guest is to the user's persona (0-1)
+      required:
+        - id
+        - name
+        - title
+        - company
+        - bio
+        - fatefulInsight
+        - specialty
+        - relevanceScore
+
+    GuestListResponse:
+      type: object
+      properties:
+        guests:
+          type: array
+          items:
+            $ref: "#/components/schemas/Guest"
+      required:
+        - guests
+
+    AskGuestRequest:
+      type: object
+      properties:
+        question:
+          type: string
+        persona:
+          $ref: "#/components/schemas/Persona"
+        roadmapContext:
+          type: string
+          nullable: true
+          description: Current roadmap Mermaid string for context
+      required:
+        - question
+        - persona
+
+    AskGuestResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+        guestName:
+          type: string
+        affectedSection:
+          type: string
+          nullable: true
+          description: Which roadmap section this insight most affects
+      required:
+        - answer
+        - guestName
+
+    RoadmapSection:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        phase:
+          type: string
+          description: "e.g. Phase 1, Phase 2, Phase 3"
+        timeframe:
+          type: string
+        actions:
+          type: array
+          items:
+            type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        bucket:
+          type: string
+          enum: [automation, literacy, risk]
+      required:
+        - id
+        - title
+        - phase
+        - timeframe
+        - actions
+        - priority
+        - bucket
+
+    RoadmapResponse:
+      type: object
+      properties:
+        mermaidDiagram:
+          type: string
+          description: Mermaid.js diagram string
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoadmapSection"
+        wisdomInsight:
+          type: string
+          description: A brief Oracle-voice summary of the roadmap
+        title:
+          type: string
+          description: The roadmap's title
+      required:
+        - mermaidDiagram
+        - sections
+        - wisdomInsight
+        - title
+
+    GenerateStrategyRequest:
+      type: object
+      properties:
+        persona:
+          $ref: "#/components/schemas/Persona"
+        bucketAnswers:
+          $ref: "#/components/schemas/BucketAnswers"
+        selectedGuestIds:
+          type: array
+          items:
+            type: string
+          description: IDs of experts selected in Phase II
+      required:
+        - persona
+        - bucketAnswers
+
+    CouncilMember:
+      type: object
+      properties:
+        name:
+          type: string
+        angle:
+          type: string
+          description: "e.g. Risk & Compliance, Growth & Scale, Operational Efficiency"
+        critique:
+          type: string
+        recommendation:
+          type: string
+        severity:
+          type: string
+          enum: [concern, suggestion, praise]
+      required:
+        - name
+        - angle
+        - critique
+        - recommendation
+        - severity
+
+    CritiqueResponse:
+      type: object
+      properties:
+        council:
+          type: array
+          items:
+            $ref: "#/components/schemas/CouncilMember"
+          minItems: 3
+          maxItems: 3
+      required:
+        - council
+
+    CritiqueStrategyRequest:
+      type: object
+      properties:
+        roadmap:
+          $ref: "#/components/schemas/RoadmapResponse"
+        persona:
+          $ref: "#/components/schemas/Persona"
+      required:
+        - roadmap
+        - persona
+
+    RefineStrategyRequest:
+      type: object
+      properties:
+        sectionId:
+          type: string
+        currentSection:
+          $ref: "#/components/schemas/RoadmapSection"
+        insight:
+          type: string
+          description: The expert insight to apply
+        guestName:
+          type: string
+        persona:
+          $ref: "#/components/schemas/Persona"
+      required:
+        - sectionId
+        - currentSection
+        - insight
+        - guestName
+        - persona
+
+    RefineStrategyResponse:
+      type: object
+      properties:
+        refinedSection:
+          $ref: "#/components/schemas/RoadmapSection"
+        changeDescription:
+          type: string
+      required:
+        - refinedSection
+        - changeDescription
